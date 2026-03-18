@@ -1,0 +1,54 @@
+# Purpose:
+# This manifest creates a NEW PVC using the SAME storage class so you can benchmark
+# the storage class itself without touching the live Kafka PVCs.
+#
+# Replace these placeholders before use:
+#   __NAMESPACE__
+#   __PVC_NAME__
+#   __STORAGE_CLASS__
+#   __SIZE__
+#   __FIO_IMAGE__
+#
+# IMPORTANT:
+# - This DOES NOT benchmark your already-attached production PVC.
+# - For exact live-PVC behavior, run fio inside the active Kafka pod or on a detached clone/snapshot.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: __PVC_NAME__
+  namespace: __NAMESPACE__
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: __STORAGE_CLASS__
+  resources:
+    requests:
+      storage: __SIZE__
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pvc-benchmark-pod
+  namespace: __NAMESPACE__
+  labels:
+    app: pvc-benchmark
+spec:
+  restartPolicy: Never
+  containers:
+    - name: fio
+      image: __FIO_IMAGE__
+      command: ["sh", "-c", "sleep 86400"]
+      volumeMounts:
+        - name: data
+          mountPath: /benchmark
+      resources:
+        requests:
+          cpu: "500m"
+          memory: "512Mi"
+        limits:
+          cpu: "2"
+          memory: "2Gi"
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: __PVC_NAME__

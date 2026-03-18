@@ -1,0 +1,23 @@
+# Replace these placeholders before use:
+#   __NAMESPACE__
+#   __IMAGE__
+apiVersion: v1
+kind: Pod
+metadata:
+  name: kafka-bench-client
+  namespace: __NAMESPACE__
+  labels:
+    app: kafka-bench-client
+spec:
+  restartPolicy: Never
+  containers:
+    - name: kafka-client
+      image: __IMAGE__
+      command: ["sh", "-c", "sleep 86400"]
+      resources:
+        requests:
+          cpu: "500m"
+          memory: "512Mi"
+        limits:
+          cpu: "2"
+          memory: "2Gi"
